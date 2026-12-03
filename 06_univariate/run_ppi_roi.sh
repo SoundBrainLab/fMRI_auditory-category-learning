@@ -3,7 +3,7 @@
 #SBATCH --time=4:00:00
 #SBATCH --mem=32G
 
-# ROI-to-ROI gPPI (aCAU and aPUT seeds -> auditory ROIs), one participant;
+# ROI-to-ROI gPPI (aCAU, aPUT and pPUT seeds -> auditory ROIs), one participant;
 # after all participants finish: python ppi_roi.py --gather --bidsroot=<same>
 python ppi_roi.py --sub=$1 \
       --task=tonecat \

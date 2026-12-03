@@ -77,7 +77,7 @@ managed through conda.
    data is available; the script doesn't assume n=12.
 4. `ppi_roi.py` runs ROI-to-ROI generalized PPI (striatal seed → auditory
    ROIs) per learning stage on the same first-level design, with an aCAU
-   seed and an aPUT comparison seed (`loop_ppi_roi.sh`, then
+   seed and aPUT and pPUT comparison seeds (`loop_ppi_roi.sh`, then
    `ppi_roi.py --gather`). `ppi_two_group.ipynb` runs the group tests.
 
 ### Multivariate analysis: `./10_multivariate/`
