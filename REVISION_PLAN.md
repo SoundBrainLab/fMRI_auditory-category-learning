@@ -5,7 +5,7 @@
 The manuscript ("Distinct 7T functional MRI response patterns to stimulus and feedback across dorsal striatum during auditory learning") was rejected by *Journal of Neuroscience* after two rounds of revision (JN-RM-0379-25R2, decision 2026-08-16). Both reviewers' core complaint is that the manuscript **drifted across revisions**: RSA was cut, behavioral modeling (SPC vs. decision-bound models) and PFC connectivity were added late and poorly integrated. R2 was largely positive about the two "core" results (DWI structural-connectivity gradient; univariate feedback/sound response profiles across striatal subregions) but flagged integration/reporting gaps. R1 was more skeptical: doubted the feedback results would replicate at n=12, and flagged the behavioral modeling for lacking a direct model comparison, a structurally biased comparison, and a small (16-stimulus) stimulus set relative to the decision-bound literature.
 
 **Decisions already made with the user:**
-- **Framing (2026-11-17): two groups (learners vs native Mandarin listeners), plus learners-only analyses** -- above all the `fbcorrectvswrong` headline. The manuscript plan is `09_integration/TWO_GROUP_MANUSCRIPT_PLAN.md`; this file is the progress log and reviewer-issue tracker.
+- **Framing (2026-12-10): new submission; learners vs native listeners, with within-session learning carried by striatal feedback.** The paper plan is `09_integration/PAPER_OUTLINE.md`; `09_integration/TWO_GROUP_MANUSCRIPT_PLAN.md` is the results and methods reference; this file is the progress log.
 - Keep the SPC/decision-bound modeling (sound method, under-described/poorly integrated) — fix via write-up + integration, not removal.
 - Stay journal-agnostic for now; plan is venue-neutral. (*PLOS Biology* would need a broad-significance reframe for a confirmatory n=12 paper; *Neurobiology of Language*/*eNeuro* are likelier fits given the reviews are about integration/rigor, not novelty.)
 - Open to new analyses beyond robustness checks, as long as n=12 is respected (no new data, no comparison-multiplying analyses without justification).
@@ -232,7 +232,7 @@ Cluster access obtained — fMRIPrep, atlas warping, and the univariate GLM have
 
 ## Reviewer issues: status (2026-11-23)
 
-The manuscript work order is `09_integration/TWO_GROUP_MANUSCRIPT_PLAN.md` §4. This table tracks each reviewer concern; the workstream sections below keep the original detail.
+The paper is now a new submission (2026-12-10): framing, section order and to-do list are in `09_integration/PAPER_OUTLINE.md`; `09_integration/TWO_GROUP_MANUSCRIPT_PLAN.md` is the results and methods reference. This table tracks each reviewer concern from the earlier submission; the workstream sections below keep the original detail.
 
 | Concern | Status | Where |
 |---|---|---|
@@ -344,7 +344,7 @@ Scope: three atlases warped to T1w — **Tian S2** (striatum; S3 dropped), **`su
 - **Manuscript framing caveat:** T1w warping is a precision/denoising improvement (avoids MNI-normalization interpolation blur for small structures), not more anatomically individualized ROI boundaries — still population-average parcellations.
 
 ## Suggested sequencing
-*Historical (2026-11-04). The current work order is `09_integration/TWO_GROUP_MANUSCRIPT_PLAN.md` §4; reviewer status is in the table above.*
+*Historical (2026-11-04). The current to-do list is `09_integration/PAPER_OUTLINE.md`; reviewer status is in the table above.*
 
 1. ✅ **Done.** Housekeeping: branch, `.gitignore`, starter `environment.yml`.
 2. ✅ **Delivered; comparison code built, not yet run on the real full file.** CJH1/CJH2 dropped; `model_comparison.py` validated (20/20). 🔲 Methods write-up not started. 🟡 Neural-integration analysis: groundwork (sibling-repo dimensionality recompute, #24) now running on the cluster; the actual correlation/write-up (analysis B, `09_integration/TWO_GROUP_MANUSCRIPT_PLAN.md` R7) hasn't started.

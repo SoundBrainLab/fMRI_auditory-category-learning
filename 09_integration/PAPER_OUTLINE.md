@@ -2,7 +2,8 @@
 
 Agreed 2026-12-10. Replaces the old draft's structure as the reference for the paper. This is a new journal, so the
 paper doesn't answer the previous reviews point by point. The numbers are pointers to where each result lives; the
-current values are in the notebooks and `TWO_GROUP_MANUSCRIPT_PLAN.md`.
+current values, methods notes and wording constraints are in `TWO_GROUP_MANUSCRIPT_PLAN.md` (now a results and
+methods reference, not a plan).
 
 ## Framing
 
@@ -66,9 +67,34 @@ the behavioral side; the striatal results give the neural side.
   modeling (reflective → reflexive) and to posterior striatum (pPUT).
 - Limitation: no pre-training baseline, so group differences may reflect language experience or traits.
 
+## Decision pending
+- **FST1 (stgrid spectrotemporal baseline): in or out.** It's the partial answer to the no-baseline limitation: a
+  superior temporal group difference that also appears for non-tone sounds points to trait, not tone experience.
+  Least finished piece: everything is still 22.1.1/MNI, and tonecat must be trial-matched (2 presentations per
+  stimulus) before any cross-task comparison. Details: `TWO_GROUP_MANUSCRIPT_PLAN.md` R6. If out, say so in the
+  limitation.
+
 ## To do before writing
-- [ ] Run behavioral model comparison on the full results file
+Details for each are in `TWO_GROUP_MANUSCRIPT_PLAN.md` (the results and methods reference).
+
+Checks
+- [ ] fMRIPrep anatomical outputs: did the stgrid fMRIPrep pass (same derivatives tree) rewrite `desc-preproc_T1w`
+  or the MNI→T1w transform after the T1w ROI masks were made? Compare mtimes/checksums; also tonecat vs stgrid
+  `space-T1w` BOLD grids (R6). The one item that could affect every result.
+- [ ] FMC response-timing check (sound regressor vs group RT differences)
+- [ ] Confirm FMC is Harvard-Oxford frontal medial cortex, then name it vmPFC throughout (R4)
+
+Analyses
+- [ ] Behavioral model comparison on the full results file (learners, n = 11: FLT02 run 1 corrupt)
+- [ ] RT group × run (port from the old repo's `behavior_analysis.ipynb`)
 - [ ] pPUT PPI rerun (`loop_ppi_roi.sh`, `--gather`, notebook)
-- [ ] Integration analysis
-- [ ] FMC response-timing check
-- [ ] Equivalence tests for "shared" sound responses
+- [ ] Integration analysis (R7 spec, as written before results)
+- [ ] SPC strategy (late − early Δ-BIC) ↔ aCAU feedback trend and ↔ STG tone fit: tests the dual-system reading (R7)
+- [ ] Brain ↔ behavior in learners: accuracy gain vs aCAU trend and vs STG tone fit (R7)
+- [ ] Equivalence tests for "shared" sound responses (cortex not yet covered)
+
+Figures and bookkeeping
+- [ ] Cortical tone-information figure (§3 of the reference: decoding by stage, per-participant planned test, group
+  d by stage, signal controls)
+- [ ] `09_integration/subjects.csv`: group and per-analysis inclusion, so every n traces to one file
+- [ ] Merge FLT2's `representational-dimensionality` branch once numbers are frozen
