@@ -211,7 +211,7 @@ result, which holds as is.
 
 | Group | Behavior | Imaging | Notes |
 |---|---|---|---|
-| non-Mandarin (learners) | 12: FLT02 04 06 09 11 12 13 14 20 25 28 30 | same 12 | FLT02 run-1 response coding corrupted: behavioral modeling n = 11 |
+| non-Mandarin (learners) | 12: FLT02 04 06 09 11 12 13 14 20 25 28 30 | same 12 | Behavioral modeling n = 11: FLT28 is absent from the 2023 fits file; FLT02 is included with all 6 runs, run 1 too (its response coding is corrupted; dropping it changes nothing) |
 | Mandarin (natives) | 13: FLT03 05 08 10 15 17 18 19 21 22 23 24 26 | same 13 | |
 | Excluded | FLT07 (bad QA) | | |
 
@@ -234,9 +234,27 @@ every "absent in natives" claim with an equivalence test (TOST) or Bayes factor,
   answered trials.
 - RT: group × run model still to port from the old repo's `behavior_analysis.ipynb` (outline to-do).
 - Response confusion matrices for both groups (old repo has the code and outputs).
-- Strategy modeling (`08_behavioral-modeling/model_comparison.py`): **learners only** (n = 11, FLT02 run 1 corrupt);
-  natives at ceiling make strategy fits uninformative -- say so. Optionally show natives' best-fitting model
-  descriptively; the BIC file includes them. Feeds the dual-system interpretation (outline).
+- Strategy modeling (`08_behavioral-modeling/model_comparison.py`, run 2026-12-11 on the full 2023 fits file;
+  outputs in `08_behavioral-modeling/model_comparison/`): **learners only**. Natives at ceiling make strategy fits
+  uninformative -- say so. Optionally show natives' best-fitting model descriptively; the BIC file includes them.
+  Feeds the dual-system interpretation (outline).
+  - **Sample: n = 11.** FLT28 is missing (no rows in the fits file; check whether they were ever fit). FLT02 is
+    included with all 6 runs, run 1 too, although its response coding is corrupted; dropping it: −10.7, p = .025,
+    permutation p = .028.
+  - **As run** (SPC − best other model, late − early): mean Δ-BIC −11.2, t(10) = −2.74, p = .021, exact permutation
+    p = .022, bootstrap CI [−18.7, −3.6], direction kept in 11/11 leave-one-out folds; 9/11 learners improve.
+  - **Caveat: failed fits are uneven.** Rule-model fits often return a non-converged BIC of about 2012–2015 (filtered
+    as invalid); SPC never does and RAN almost never does. Failures cluster early: 81% of rule fits invalid in run 1,
+    50% in run 6, and five runs have no valid rule fit at all (FLT11 runs 1, 3; FLT13 runs 1, 4; FLT20 run 1). So in
+    6 early runs the "best other" is RAN, and part of the as-run effect is behavior moving away from random (best
+    rule − RAN also improves: −28.6, p = .001).
+  - **SPC − best rule model only** (59 runs with a valid rule fit): −8.8, p = .064, permutation p = .065. This is the
+    comparison the dual-system claim needs; same sign, marginal.
+  - Overall winners: a rule model (UDX/UDY/CON) for 9/11, SPC for 2/11 (FLT12, FLT14).
+  - Wording until resolved: "a modest shift toward procedural (SPC) fits, marginal against rule-based models". Don't
+    rest the striatal interpretation on it alone.
+  - Open: what the ~2012/2015 values are (2023 fitting code's failure value, or rule models that can't fit
+    near-chance responding?); a refit with better starts would be the clean fix; recover FLT28.
 
 ### R2. Striatal sound response (Tian S2) -- run 2026-11-04
 - Done: all 26 participants through `univariate_glm.py --event_type=feedback` (one model,
@@ -464,7 +482,8 @@ categories (experience)?**
 - **Group difference ↔ baseline:** does the STG tone-fit group difference survive covarying the
   same subject's stgrid cross-validated signal or PR in STG (R6)? Tells experience from trait.
 - **SPC strategy ↔ striatum (promoted 2026-12-10):** SPC `late_minus_early` Δ-BIC (learners) ↔ aCAU feedback
-  trend, and ↔ STG tone fit. Tests the dual-system interpretation the paper now uses (outline).
+  trend, and ↔ STG tone fit. Tests the dual-system interpretation the paper now uses (outline). Use the SPC − best
+  rule-model Δ (R1 caveat), n = 11 (no FLT28).
 
 ## 3. Methods notes and figures
 
