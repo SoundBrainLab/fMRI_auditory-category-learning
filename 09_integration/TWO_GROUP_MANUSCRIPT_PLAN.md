@@ -418,7 +418,9 @@ categories (experience)?**
   per run, so already single-trial) re-run; masking + `dimensionality_roi.py` not recorded; RD
   notebook never executed; `analyze_stgrid_spectrotemporal.py` still reads `glmsingle_stgrid/` in
   MNI.
-- **Integrity checks (open):** fMRIPrep ran twice into the same `denoised_fmriprep-25.2.5/` tree
+- **Integrity checks (open, very low importance):** with one T1w per participant, T1w space doesn't move on a
+  rerun, and a re-estimated MNI→T1w transform shifts atlas boundaries by about a voxel, so neither check can plausibly
+  change the tonecat results; item 2 matters only if FST1 is in. fMRIPrep ran twice into the same `denoised_fmriprep-25.2.5/` tree
   (`--task tonecat` in this repo, then FST1's `run_fmriprep_stgrid.sh` with `--task stgrid`).
   1. Did the stgrid pass rewrite anatomical outputs this repo depends on (`desc-preproc_T1w`,
      `from-MNI152NLin2009cAsym_to-T1w` xfm, brain mask)? Compare mtimes/checksums with the
