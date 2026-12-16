@@ -68,7 +68,14 @@ the behavioral side; the striatal results give the neural side.
       changes with stage. So the group difference is in how the caudate and putamen relate to auditory cortex, not
       in the striatum overall. It fits the dual-system frame (reflective caudate, procedural putamen). Post hoc, so
       exploratory.
-    - Unpredicted, don't build on it: pCAU–IFG background coupling declines in natives but not learners.
+    - **Caudate target switch** (post hoc): learners' caudate background coupling is weighted toward IFG and away
+      from primary auditory cortex (IFG − Primary, d = 1.56); natives' is balanced. The putamen shows no such shift
+      (target × division × group d = 1.53). The clearest reflective-system result: learners' caudate is tied to
+      frontal rather than auditory cortex. About 60% of it is the Primary deficit; the IFG increase is mostly pCAU.
+      Wording: "weighted toward frontal rather than auditory cortex", not "more coupled with frontal cortex".
+    - Pairing for the discussion: reflective side = caudate tied to frontal rather than auditory cortex
+      (background); reflexive side = putamen not tracking auditory cortex during the sound. Both stable across the
+      session, both post hoc: "consistent with", not "demonstrates".
 - Claims differ: integration would show striatal learning tracks cortical tone information within learners; PPI
   shows only that the striatum–auditory link differs between groups. Word the discussion to match whichever holds.
 
@@ -106,6 +113,9 @@ Analyses
 - [ ] RT group × run (port from the old repo's `behavior_analysis.ipynb`)
 - [x] pPUT and pCAU PPI rerun (2026-12-16)
 - [x] PPI: division × position × group test (2026-12-16; `ppi_two_group.ipynb` section 7)
+- [x] PPI: caudate target switch, IFG − Primary × group (2026-12-16); commit the cluster notebook with this cell
+- [ ] PPI rerun with prefrontal targets (`--target_networks auditory pfc`): a priori check of the caudate–frontal
+  half (MFG/SFG)
 - [ ] Integration analysis (R7 spec, as written before results)
 - [ ] SPC strategy (late − early Δ-BIC) ↔ aCAU feedback trend and ↔ STG tone fit: tests the dual-system reading (R7)
 - [ ] Brain ↔ behavior in learners: accuracy gain vs aCAU trend and vs STG tone fit (R7)
