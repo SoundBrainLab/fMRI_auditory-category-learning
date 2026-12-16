@@ -16,11 +16,11 @@ notebook's saved cell output; their saved files live on the cluster.
 | `3_feedback_correct_aCAU-aPUT_by-stage` | 3. Feedback, both groups | `two-group/stage-profiles_contrast-fbcorrect_aCAU-aPUT` |
 | `3_feedback_correct-vs-wrong_learners_by-stage` | 3. Feedback, learners | `06_univariate/figures/network-tian-S2_contrast-fbcorrectvswrong_boxplot-stage` |
 | `3_feedback_correct-vs-wrong_learners_striatal-map_final-early` | 3. Feedback, learners | `network-tian-S2_contrast-fbcorrectvswrong_striatal-tstat_diff-final-early` |
-| `4_ppi_aCAU_per-participant` | 4. PPI (background, sound, planned feedback) | `ppi_two_group.ipynb` per-participant check, notebook output |
-| `4_ppi_background-coupling_by-stage` | 4. PPI background coupling | `ppi_two_group.ipynb` background coupling, notebook output |
+| `4_ppi_striatal-division_primary` | 4. PPI main figure: four seeds (caudate, putamen) by group, background and sound coupling with primary auditory cortex | `06_univariate/results/ppi/ppi_striatal-division_primary` |
+| `4_ppi_background-coupling_by-stage` | 4. PPI background coupling, four seeds × composites by stage | `06_univariate/results/ppi/ppi_seed-term_by-stage` |
+| `supp_ppi_aCAU_per-participant` | 4. PPI quality check (aCAU background, sound, planned feedback) | `06_univariate/results/ppi/ppi_seed-aCAU_per-participant` |
 
 Not yet available:
 - strategy modeling (section 0)
-- aPUT/pPUT sound coupling (section 4: rebuilt notebook cells not yet run)
 - the integration analysis
 - FMC timing check

@@ -62,8 +62,12 @@ the behavioral side; the striatal results give the neural side.
       at every stage; the putamen's background coupling is normal.
     - **Putamen:** learners' putamen (both seeds) decouples from auditory cortex during the sound; the caudate
       doesn't.
-    - A caudate/putamen split fits the dual-system frame (reflective caudate, procedural putamen), but it isn't yet
-      a formal test (to-do below).
+    - **Tested directly** (division × position × group, primary auditory cortex): the caudate − putamen difference
+      differs between groups for background coupling (d = −1.57, q = .003) and for sound coupling (d = 1.45,
+      q = .006). Anterior vs posterior doesn't differ between groups, and neither does the four-seed mean; nothing
+      changes with stage. So the group difference is in how the caudate and putamen relate to auditory cortex, not
+      in the striatum overall. It fits the dual-system frame (reflective caudate, procedural putamen). Post hoc, so
+      exploratory.
     - Unpredicted, don't build on it: pCAU–IFG background coupling declines in natives but not learners.
 - Claims differ: integration would show striatal learning tracks cortical tone information within learners; PPI
   shows only that the striatum–auditory link differs between groups. Word the discussion to match whichever holds.
@@ -72,8 +76,8 @@ the behavioral side; the striatal results give the neural side.
 - More tone information with less activation in learners' superior temporal cortex.
 - Feedback-driven change in the caudate, alongside weak caudate–auditory coupling: the reflective striatal system is
   learning from feedback but not yet tied to the cortex holding the tone information. Relate to the strategy
-  modeling (reflective → reflexive) and to posterior striatum (pPUT). The PPI caudate/putamen split is the
-  connectivity side of this, if it holds as a formal test.
+  modeling (reflective → reflexive) and to posterior striatum (pPUT). The PPI caudate/putamen split (it holds as
+  a direct test) is the connectivity side of this.
 - Limitation: no pre-training baseline, so group differences may reflect language experience or traits.
 
 ## Decision pending
@@ -101,8 +105,7 @@ Analyses
   whether FLT28 can be fit
 - [ ] RT group × run (port from the old repo's `behavior_analysis.ipynb`)
 - [x] pPUT and pCAU PPI rerun (2026-12-16)
-- [ ] PPI: division × position × group test, built (`ppi_two_group.ipynb` section 7); rerun the notebook on the
-  cluster
+- [x] PPI: division × position × group test (2026-12-16; `ppi_two_group.ipynb` section 7)
 - [ ] Integration analysis (R7 spec, as written before results)
 - [ ] SPC strategy (late − early Δ-BIC) ↔ aCAU feedback trend and ↔ STG tone fit: tests the dual-system reading (R7)
 - [ ] Brain ↔ behavior in learners: accuracy gain vs aCAU trend and vs STG tone fit (R7)
