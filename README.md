@@ -78,7 +78,14 @@ managed through conda.
 4. `ppi_roi.py` runs ROI-to-ROI generalized PPI (striatal seed → auditory
    ROIs) per learning stage on the same first-level design, with an aCAU
    seed and aPUT, pCAU and pPUT comparison seeds (`loop_ppi_roi.sh`, then
-   `ppi_roi.py --gather`). `ppi_two_group.ipynb` runs the group tests.
+   `ppi_roi.py --gather`). `ppi_two_group.ipynb` runs the group tests,
+   including the four seeds as a caudate/putamen × anterior/posterior design
+   (section 7).
+
+The two-group notebooks (`group_level_two_group`, `ppi_two_group` and the three
+in `10_multivariate/`) write their tables and figures into the repo, under
+`06_univariate/results/` and `10_multivariate/results/`, so results stay
+available without cluster access. Their inputs are still read from the cluster.
 
 ### Multivariate analysis: `./10_multivariate/`
 Group-level analysis of the multivariate measures computed per participant

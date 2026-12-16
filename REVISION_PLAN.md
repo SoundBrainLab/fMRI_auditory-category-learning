@@ -147,7 +147,7 @@ Cluster access obtained — fMRIPrep, atlas warping, and the univariate GLM have
 
 37. **Equivalence tests (TOST) added and run (2026-11-12).**
     - `group_stats.tost` (one-sample or Welch; 90% CI, smallest bound reached, JZS BF01) and `equivalence_tests` (per region, FDR within claim). Checked against `pingouin.tost`.
-    - `group_level_two_group.ipynb` section 5d: four striatal claims, bounds set by rule from learner effects (`TWO_GROUP_MANUSCRIPT_PLAN.md` R2). Output `stats_two-group/equivalence_tests.tsv`.
+    - `group_level_two_group.ipynb` section 5d: four striatal claims, bounds set by rule from learner effects (`TWO_GROUP_MANUSCRIPT_PLAN.md` R2). Output `06_univariate/results/two-group/equivalence_tests.tsv`.
     - Results: only natives' `fbcorrect` trend in aCAU and NAc-core is equivalent to 0 (q=.024, BF01≈3.5), with caveats on the bound. Sound-level similarity, natives' sound stability and the pPUT group comparison are inconclusive. Details in `TWO_GROUP_MANUSCRIPT_PLAN.md` R2.
 
 38. **Group-difference figures (2026-11-13, commits `d650ffd`, `1e25cbd`).**
@@ -239,6 +239,7 @@ Cluster access obtained — fMRIPrep, atlas warping, and the univariate GLM have
       - The group difference is driven as much by natives' early positive coupling as by learners' negative values; too unstable in natives to lean on alone.
     - **Learners' wrong feedback.** `ppifbwrong` in Primary negative in the middle stage only (q = .001; mean 24 wrong trials), not in the overall or trend tests. Not interpreted.
     - **Comparison seeds pPUT (added 2026-12-03) and pCAU (added on the cluster, run 2026-12-16).** pPUT: posterior putamen, the main target of auditory corticostriatal projections and the procedural (reflexive) system in dual-learning accounts. pCAU: tells an anterior-caudate effect from a caudate-wide one. Notebook section 6 loops over all comparison seeds; `q_all_seeds` corrects background coupling across 4 seeds × 3 composites. No seed shows a correct-feedback (`ppifbcorrect`) effect.
+    - **Notebook restructured (2026-12-16; not yet run on real data):** new section 7 tests the four seeds as division (caudate/putamen) × position (anterior/posterior) × group. Four per-participant scores (overall, caudate − putamen, anterior − posterior, division × position); each score's learners − natives test is that effect × group in the mixed ANOVA, with Welch t, d and permutation p; background and sound coupling; FDR across composites within score × contrast; level, within-group and trend tables. Post hoc (chosen after the seed-by-seed pattern), so an exploratory follow-up. New main PPI figure: Primary, four seeds by group, background and sound panels. Dropped: aCAU − seed differences, the 42-panel per-participant figure, per-region tables for the comparison seeds, the aCAU sound-by-stage panel. Checked on fake four-seed data (planted caudate and putamen effects recovered, position null). Outputs now go to `06_univariate/results/ppi/`.
     - Beta-series correlation (GLMsingle trial betas) remains an alternative, but each trial beta mixes the sound and feedback responses.
 
 ## Reviewer issues: status (2026-11-23)

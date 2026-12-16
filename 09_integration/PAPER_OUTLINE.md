@@ -101,9 +101,8 @@ Analyses
   whether FLT28 can be fit
 - [ ] RT group × run (port from the old repo's `behavior_analysis.ipynb`)
 - [x] pPUT and pCAU PPI rerun (2026-12-16)
-- [ ] PPI: formal seed division × group test (caudate vs putamen; background coupling and sound coupling, Primary
-  composite); per-participant seed means within division, then a 2 × 2 mixed ANOVA or the Welch/permutation
-  battery on the caudate − putamen difference
+- [ ] PPI: division × position × group test, built (`ppi_two_group.ipynb` section 7); rerun the notebook on the
+  cluster
 - [ ] Integration analysis (R7 spec, as written before results)
 - [ ] SPC strategy (late − early Δ-BIC) ↔ aCAU feedback trend and ↔ STG tone fit: tests the dual-system reading (R7)
 - [ ] Brain ↔ behavior in learners: accuracy gain vs aCAU trend and vs STG tone fit (R7)
