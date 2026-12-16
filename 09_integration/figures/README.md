@@ -18,6 +18,7 @@ notebook's saved cell output; their saved files live on the cluster.
 | `3_feedback_correct-vs-wrong_learners_striatal-map_final-early` | 3. Feedback, learners | `network-tian-S2_contrast-fbcorrectvswrong_striatal-tstat_diff-final-early` |
 | `4_ppi_striatal-division_primary` | 4. PPI main figure: four seeds (caudate, putamen) by group, background and sound coupling with primary auditory cortex | `06_univariate/results/ppi/ppi_striatal-division_primary` |
 | `4_ppi_background-coupling_by-stage` | 4. PPI background coupling, four seeds × composites by stage | `06_univariate/results/ppi/ppi_seed-term_by-stage` |
+| `supp_ppi_striatal-division_{association,ifg}` | 4. PPI: the main figure for the other two composites | `06_univariate/results/ppi/ppi_striatal-division_{association,ifg}` |
 | `supp_ppi_aCAU_per-participant` | 4. PPI quality check (aCAU background, sound, planned feedback) | `06_univariate/results/ppi/ppi_seed-aCAU_per-participant` |
 
 Not yet available:
