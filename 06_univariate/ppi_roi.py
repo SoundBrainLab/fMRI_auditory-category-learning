@@ -59,7 +59,7 @@ Then once:        python ppi_roi.py --gather --bidsroot=...
 STAGE_RUNS = {'early': [0, 1], 'middle': [2, 3], 'final': [4, 5]}   # as univariate_glm.py's grouped mode
 # bilateral (union of hemispheres). aCAU: main seed. aPUT: comparison (the univariate feedback result is
 # aCAU vs aPUT). pPUT: posterior striatum, the main target of auditory corticostriatal projections.
-SEEDS = {'aCAU': ('aCAU-lh', 'aCAU-rh'), 'aPUT': ('aPUT-lh', 'aPUT-rh'), 'pPUT': ('pPUT-lh', 'pPUT-rh')}
+SEEDS = {'aCAU': ('aCAU-lh', 'aCAU-rh'), 'aPUT': ('aPUT-lh', 'aPUT-rh'), 'pCAU': ('pCAU-lh', 'pCAU-rh'), 'pPUT': ('pPUT-lh', 'pPUT-rh')}
 SEED_NETWORK = 'tian-S2'
 NO_PPI_TERM = ('resp',)   # task regressor only; see above
 # runs with fewer residual degrees of freedom than this are left out of the stage (heavy
