@@ -24,7 +24,10 @@ the behavioral side; the striatal results give the neural side.
 - Both groups get faster, so a neural effect that only tracks RT isn't learning.
 - Strategy modeling, learners only (natives are at ceiling): formal model comparison, and whether the striatal
   pattern classifier's (SPC) fit improves across runs relative to the best rule-based competitor
-  (`08_behavioral-modeling/model_comparison.py`). **To run on the full file.**
+  (`08_behavioral-modeling/model_comparison.py`). **Run 2026-12-11, n = 11: FLT28 missing from the fits file;
+  FLT02 included with all runs, run 1 too.** SPC improves relative to the best other model (p = .021), but only
+  marginally against rule models alone (p = .064): rule-model fits fail more often early, so early comparisons are
+  partly against the random model. Most learners stay best fit by rule models. Details in the reference, R1.
 
 ### 1. Sound responses
 - Shared: auditory cortex, aPUT and NAc-core respond to sound in both groups (`group_level_two_group.ipynb`).
@@ -78,14 +81,18 @@ the behavioral side; the striatal results give the neural side.
 Details for each are in `TWO_GROUP_MANUSCRIPT_PLAN.md` (the results and methods reference).
 
 Checks
-- [ ] fMRIPrep anatomical outputs: did the stgrid fMRIPrep pass (same derivatives tree) rewrite `desc-preproc_T1w`
-  or the MNI→T1w transform after the T1w ROI masks were made? Compare mtimes/checksums; also tonecat vs stgrid
-  `space-T1w` BOLD grids (R6). The one item that could affect every result.
 - [ ] FMC response-timing check (sound regressor vs group RT differences)
 - [ ] Confirm FMC is Harvard-Oxford frontal medial cortex, then name it vmPFC throughout (R4)
+- [ ] (Very low importance) fMRIPrep anatomical timing: one look at whether the stgrid pass left the T1w or the
+  MNI→T1w transform newer than the ROI masks. With one T1w per participant, T1w space doesn't move on a rerun, and a
+  re-estimated transform shifts atlas boundaries by about a voxel, so this can't plausibly change results. Drop it if
+  nothing is flagged.
 
 Analyses
-- [ ] Behavioral model comparison on the full results file (learners, n = 11: FLT02 run 1 corrupt)
+- [x] Behavioral model comparison on the full results file (run 2026-12-11; n = 11, FLT28 missing, FLT02 run 1
+  included)
+- [ ] Model comparison follow-up: what the ~2012/2015 rule-model BICs are (refit if they're recoverable failures);
+  whether FLT28 can be fit
 - [ ] RT group × run (port from the old repo's `behavior_analysis.ipynb`)
 - [ ] pPUT PPI rerun (`loop_ppi_roi.sh`, `--gather`, notebook)
 - [ ] Integration analysis (R7 spec, as written before results)
