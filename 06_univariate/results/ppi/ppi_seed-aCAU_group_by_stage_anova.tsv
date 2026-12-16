@@ -1,0 +1,10 @@
+network	contrast	region	effect	F	df1	df2	p	np2	n_per_group	q
+auditory-composite	ppifbcorrect	Association	group	0.43897773858456896	1	23	0.5142014468728208	0.018728536008715792	{'Mandarin': 13, 'non-Mandarin': 12}	0.8605112609009195
+auditory-composite	ppifbcorrect	Association	stage	0.32502227935644973	2	46	0.7241569144502853	0.013934489556484029	{'Mandarin': 13, 'non-Mandarin': 12}	0.7888872945355093
+auditory-composite	ppifbcorrect	Association	group x stage	1.0317989515990218	2	46	0.36446492627548455	0.04293473633318525	{'Mandarin': 13, 'non-Mandarin': 12}	0.5466973894132269
+auditory-composite	ppifbcorrect	IFG	group	0.03157869771886802	1	23	0.8605112609009195	0.0013711043490907417	{'Mandarin': 13, 'non-Mandarin': 12}	0.8605112609009195
+auditory-composite	ppifbcorrect	IFG	stage	0.23835845010407924	2	46	0.7888872945355093	0.010257112205918817	{'Mandarin': 13, 'non-Mandarin': 12}	0.7888872945355093
+auditory-composite	ppifbcorrect	IFG	group x stage	0.0972257244971822	2	46	0.9075371244179478	0.004209411366407676	{'Mandarin': 13, 'non-Mandarin': 12}	0.9075371244179478
+auditory-composite	ppifbcorrect	Primary	group	0.11549245442438356	1	23	0.7370596120807007	0.004996322472994856	{'Mandarin': 13, 'non-Mandarin': 12}	0.8605112609009195
+auditory-composite	ppifbcorrect	Primary	stage	0.8404832839635022	2	46	0.43802002304332516	0.035254456629612886	{'Mandarin': 13, 'non-Mandarin': 12}	0.7888872945355093
+auditory-composite	ppifbcorrect	Primary	group x stage	1.91204709187032	2	46	0.15933957564180978	0.07675190580762384	{'Mandarin': 13, 'non-Mandarin': 12}	0.47801872692542935
