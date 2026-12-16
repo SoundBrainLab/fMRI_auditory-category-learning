@@ -459,9 +459,9 @@ categories (experience)?**
   - Cortical scalar: **STG tone fit** -- RSA tone fit (tau-a, noise-normalized crossnobis) in the
     Association composite (STGa+STGp), hemispheres and stages averaged per learner. A *level*,
     not a trend: the learner advantage is present from the first stage and doesn't grow (§0d).
-    From `10_multivariate/results/rsa_crossnobis-noiseshrinkage_cv-rep/model_fits.tsv` (RSA notebook
+    From `stats_two-group/rsa_crossnobis-noiseshrinkage_cv-rep/model_fits.tsv` (RSA notebook
     export). Secondary, pre-specified: STG tone-across-talker decoding (same averaging), from
-    `10_multivariate/results/decoding_generalization/decoding.tsv`.
+    `stats_two-group/decoding_generalization/decoding.tsv`.
   - Question: do learners whose STG carries more tone information show a larger striatal
     feedback decline? Predicted sign: **negative r** (higher tone fit ↔ more negative aCAU
     trend). Two-sided test; the sign is the prediction, not a one-tailed test.

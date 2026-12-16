@@ -81,11 +81,9 @@ managed through conda.
    `ppi_roi.py --gather`). `ppi_two_group.ipynb` runs the group tests,
    including the four seeds as a caudate/putamen × anterior/posterior design
    (section 7).
-
-The two-group notebooks (`group_level_two_group`, `ppi_two_group` and the three
-in `10_multivariate/`) write their tables and figures into the repo, under
-`06_univariate/results/` and `10_multivariate/results/`, so results stay
-available without cluster access. Their inputs are still read from the cluster.
+   Its tables and figures go into the repo (`06_univariate/results/ppi/`), so
+   they stay available without cluster access; its inputs are read from the
+   cluster.
 
 ### Multivariate analysis: `./10_multivariate/`
 Group-level analysis of the multivariate measures computed per participant
