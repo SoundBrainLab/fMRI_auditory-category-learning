@@ -25,3 +25,13 @@ Not yet available:
 - strategy modeling (section 0)
 - the integration analysis
 - FMC timing check
+
+## Regenerated paper figures (in progress)
+
+`09_integration/paper_figures/fig1–5_*.py` (run on the cluster) write the paper versions here:
+`1_behavior`, `2_sound` + `2a`/`2b` maps, `3_tone-information`, `4_feedback`, `5_coupling`, and supplementary
+`supp_tone-info_controls`, `supp_tone-info_decoding_by-stage`, `supp_feedback_correct-vs-wrong_learners_striatal-map`.
+They replace `0_behavior_*`, `1-3_key-group-differences`, `1_sound_group-diff-map_{auditory,pfc}`, `2_tone-info_*`,
+`3_feedback_*` and `4_ppi_striatal-division_primary`; delete those once the new versions are checked.
+Kept as supplementary: `1_sound_group-diff_forest`, `1_sound_group-diff-map_tian-S2`, `4_ppi_background-coupling_by-stage`,
+`supp_ppi_*`.

@@ -155,6 +155,8 @@ def plot_roi_surface_stat(
     highlight: Optional[Sequence[str]] = None,
     cbar_label: str = 'group t-statistic',
     hemi_prefix_labels: bool = True,
+    label_offsets: Optional[Dict[str, Sequence[float]]] = None,
+    label_fontsize: float = 7,
 ):
     """Render per-ROI group statistics on the fsaverage surface.
 
@@ -166,7 +168,12 @@ def plot_roi_surface_stat(
     surviving FDR) get an asterisk on their label. hemi_prefix_labels=False
     drops the 'L-'/'R-' from labels (each panel is already titled by
     hemisphere), which keeps neighbouring labels like OFC/FMC from colliding.
+    label_offsets: {region (no hemisphere prefix): (dx, dy, dz)} in mesh mm, added to the
+    label's position, to pull apart labels of neighbouring regions (e.g. PP / STGa / PT on the
+    lateral view: y is anterior-posterior, z superior-inferior). Labels get a white outline.
     """
+    import matplotlib.patheffects as path_effects
+    label_offsets = label_offsets or {}
     highlight = set(highlight or ())
     surf_data = project_roi_stats_to_surface(stat_dict, mask_path_dict, fsaverage=fsaverage)
 
@@ -219,10 +226,12 @@ def plot_roi_surface_stat(
             if (add_labels and roi_vertices.any()
                     and _dominant_view_for_roi(data['coords_infl'], roi_vertices, hemi) == view):
                 cx, cy, cz = data['coords_infl'][roi_vertices].mean(axis=0)
+                dx, dy, dz = label_offsets.get(region_hemi[2:], (0, 0, 0))
                 label = region_hemi if hemi_prefix_labels else region_hemi[2:]
-                ax.text(cx, cy, cz, label + ('*' if region_hemi in highlight else ''),
-                        fontsize=7, fontweight='bold',
-                        ha='center', va='center', color='black')
+                ax.text(cx + dx, cy + dy, cz + dz, label + ('*' if region_hemi in highlight else ''),
+                        fontsize=label_fontsize, fontweight='bold',
+                        ha='center', va='center', color='black',
+                        path_effects=[path_effects.withStroke(linewidth=2, foreground='white')])
 
     sm = plt.cm.ScalarMappable(cmap=cmap, norm=plt.Normalize(vmin=vmin, vmax=vmax))
     sm.set_array([])
