@@ -13,6 +13,9 @@ stats_two-group/group_difference_stage-avg.tsv from group_level_two_group.ipynb 
 
 Map labels: check they don't overlap; move them with AUDITORY_LABEL_OFFSETS / PFC_LABEL_OFFSETS.
 Maps are cropped to the drawn content; '* q < .05' is written under the colour bar.
+Maps show each hemisphere's own learners − natives t (stages averaged; FDR over region x hemisphere within
+the network), written to stats_two-group/group_difference_stage-avg_by-hemisphere_sound.tsv. Panels c, d and
+the text use the hemisphere-averaged tests.
 
 Example: python fig2_sound.py            # add --no_maps to skip the surface renders
 '''
@@ -105,18 +108,44 @@ def plot_panels(df, group_diff, baseline):
     return fig
 
 
-def render_maps(df, group_diff, masks_dir):
+def hemisphere_group_differences(df, contrast='sound'):
+    ''' learners − natives per region x hemisphere (stages averaged per participant): Welch t, d, and
+    q FDR-corrected over region x hemisphere within each network. The ROI statistics in the text average
+    the hemispheres; the maps show each hemisphere's own test so the two sides can differ. '''
+    sub = df[df.contrast == contrast].assign(hemisphere=lambda d: d.region_hemi.str.split('-').str[0])
+    per = sub.groupby(['network', 'region', 'region_hemi', 'hemisphere', 'participant_id', 'participant_group'],
+                      as_index=False).beta.mean()
+    rows = []
+    for (network, region, region_hemi, hemisphere), grp in per.groupby(['network', 'region', 'region_hemi',
+                                                                         'hemisphere']):
+        a = grp.loc[grp.participant_group == fs.GROUPS[0], 'beta'].values
+        b = grp.loc[grp.participant_group == fs.GROUPS[1], 'beta'].values
+        if len(a) < 2 or len(b) < 2:
+            continue
+        st = gs.two_group_stats(a, b, n_perms=0)
+        rows.append({'network': network, 'region': region, 'region_hemi': region_hemi, 'hemisphere': hemisphere,
+                     'contrast': contrast, 'n_learners': len(a), 'n_natives': len(b),
+                     't': st['t'], 'p': st['p'], 'd': st['d']})
+    out = pd.DataFrame(rows)
+    out['q'] = out.groupby('network').p.transform(gs.fdr)
+    return out
+
+
+def render_maps(df, masks_dir, stats_dir=None):
     from nilearn import datasets
     from roi_surface_plotting import build_mask_path_dict, plot_roi_surface_stat
 
     fsaverage = datasets.fetch_surf_fsaverage('fsaverage')
-    region_hemis = df[['network', 'region', 'region_hemi']].drop_duplicates()
+    hemi_stats = hemisphere_group_differences(df)
+    if stats_dir and os.path.isdir(stats_dir):
+        fpath = os.path.join(stats_dir, 'group_difference_stage-avg_by-hemisphere_sound.tsv')
+        hemi_stats.to_csv(fpath, sep='\t', index=False)
+        print('wrote', fpath)
     for network, views, name, offsets in (('auditory', ('lateral',), 'auditory', AUDITORY_LABEL_OFFSETS),
                                           ('pfc', ('medial',), 'medial-pfc', PFC_LABEL_OFFSETS)):
-        sub = group_diff[group_diff.network == network].set_index('region')
-        names = region_hemis[(region_hemis.network == network) & region_hemis.region.isin(sub.index)]
-        stat = {rh: sub.loc[r, 't'] for r, rh in zip(names.region, names.region_hemi)}
-        significant = [rh for r, rh in zip(names.region, names.region_hemi) if sub.loc[r, 'q'] < .05]
+        sub = hemi_stats[hemi_stats.network == network]
+        stat = dict(zip(sub.region_hemi, sub.t))
+        significant = list(sub.loc[sub.q < .05, 'region_hemi'])
         mask_paths = build_mask_path_dict(list(stat), masks_dir, network, 'MNI152NLin2009cAsym')
         fig = plot_roi_surface_stat(stat, mask_paths, fsaverage=fsaverage, vlim=VLIM, views=views,
                                     title=None, highlight=significant,
@@ -126,7 +155,7 @@ def render_maps(df, group_diff, masks_dir):
             if ax.name == '3d':
                 ax.set_title('')   # hemisphere is obvious from the view; titles only add white space
         cbar_ax = fig.axes[-1]
-        cbar_ax.text(0.5, -0.08, '* q < .05', transform=cbar_ax.transAxes, ha='center', va='top', fontsize=8)
+        cbar_ax.text(0.5, -0.08, '* q < .05\n(per hemisphere)', transform=cbar_ax.transAxes, ha='center', va='top', fontsize=8)
         fname = f'2{"a" if network == "auditory" else "b"}_sound_group-diff-map_{name}'
         fs.save(fig, fname, exts=('png',))
         plt.close(fig)
@@ -157,7 +186,7 @@ def main():
     df, group_diff, baseline = load(args.roi_dir, args.stats_dir)
     fs.save(plot_panels(df, group_diff, baseline), '2_sound')
     if not args.no_maps:
-        render_maps(df, group_diff, args.masks_dir)
+        render_maps(df, args.masks_dir, args.stats_dir)
 
 
 if __name__ == '__main__':
