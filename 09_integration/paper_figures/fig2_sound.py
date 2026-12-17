@@ -13,9 +13,9 @@ stats_two-group/group_difference_stage-avg.tsv from group_level_two_group.ipynb 
 
 Map labels: check they don't overlap; move them with AUDITORY_LABEL_OFFSETS / PFC_LABEL_OFFSETS.
 Maps are cropped to the drawn content; '* q < .05' is written under the colour bar.
-Maps show each hemisphere's own learners − natives t (stages averaged; FDR over region x hemisphere within
-the network), written to stats_two-group/group_difference_stage-avg_by-hemisphere_sound.tsv. Panels c, d and
-the text use the hemisphere-averaged tests.
+Map colours: each hemisphere's own learners − natives t (stages averaged), written with per-hemisphere FDR q
+to stats_two-group/group_difference_stage-avg_by-hemisphere_sound.tsv. Stars: the hemisphere-averaged test
+(group_difference_stage-avg.tsv, as in panels c, d and the text), shown on both hemispheres.
 
 Example: python fig2_sound.py            # add --no_maps to skip the surface renders
 '''
@@ -131,7 +131,7 @@ def hemisphere_group_differences(df, contrast='sound'):
     return out
 
 
-def render_maps(df, masks_dir, stats_dir=None):
+def render_maps(df, group_diff, masks_dir, stats_dir=None):
     from nilearn import datasets
     from roi_surface_plotting import build_mask_path_dict, plot_roi_surface_stat
 
@@ -145,7 +145,9 @@ def render_maps(df, masks_dir, stats_dir=None):
                                           ('pfc', ('medial',), 'medial-pfc', PFC_LABEL_OFFSETS)):
         sub = hemi_stats[hemi_stats.network == network]
         stat = dict(zip(sub.region_hemi, sub.t))
-        significant = list(sub.loc[sub.q < .05, 'region_hemi'])
+        # stars: the hemisphere-averaged test reported in the text (group_diff), marked on both hemispheres
+        averaged_sig = set(group_diff.loc[(group_diff.network == network) & (group_diff.q < .05), 'region'])
+        significant = list(sub.loc[sub.region.isin(averaged_sig), 'region_hemi'])
         mask_paths = build_mask_path_dict(list(stat), masks_dir, network, 'MNI152NLin2009cAsym')
         fig = plot_roi_surface_stat(stat, mask_paths, fsaverage=fsaverage, vlim=VLIM, views=views,
                                     title=None, highlight=significant,
@@ -155,7 +157,7 @@ def render_maps(df, masks_dir, stats_dir=None):
             if ax.name == '3d':
                 ax.set_title('')   # hemisphere is obvious from the view; titles only add white space
         cbar_ax = fig.axes[-1]
-        cbar_ax.text(0.5, -0.08, '* q < .05\n(per hemisphere)', transform=cbar_ax.transAxes, ha='center', va='top', fontsize=8)
+        cbar_ax.text(0.5, -0.08, '* q < .05\n(hemispheres\naveraged)', transform=cbar_ax.transAxes, ha='center', va='top', fontsize=8)
         fname = f'2{"a" if network == "auditory" else "b"}_sound_group-diff-map_{name}'
         fs.save(fig, fname, exts=('png',))
         plt.close(fig)
@@ -186,7 +188,7 @@ def main():
     df, group_diff, baseline = load(args.roi_dir, args.stats_dir)
     fs.save(plot_panels(df, group_diff, baseline), '2_sound')
     if not args.no_maps:
-        render_maps(df, args.masks_dir, args.stats_dir)
+        render_maps(df, group_diff, args.masks_dir, args.stats_dir)
 
 
 if __name__ == '__main__':
