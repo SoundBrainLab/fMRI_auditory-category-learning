@@ -170,7 +170,8 @@ def plot_roi_surface_stat(
     hemisphere), which keeps neighbouring labels like OFC/FMC from colliding.
     label_offsets: {region (no hemisphere prefix): (dx, dy, dz)} in mesh mm, added to the
     label's position, to pull apart labels of neighbouring regions (e.g. PP / STGa / PT on the
-    lateral view: y is anterior-posterior, z superior-inferior). Labels get a white outline.
+    lateral view: y is anterior-posterior, z superior-inferior). A key with the hemisphere prefix
+    (e.g. 'R-ParsOp') applies to that hemisphere only and takes precedence. Labels get a white outline.
     """
     import matplotlib.patheffects as path_effects
     label_offsets = label_offsets or {}
@@ -226,7 +227,7 @@ def plot_roi_surface_stat(
             if (add_labels and roi_vertices.any()
                     and _dominant_view_for_roi(data['coords_infl'], roi_vertices, hemi) == view):
                 cx, cy, cz = data['coords_infl'][roi_vertices].mean(axis=0)
-                dx, dy, dz = label_offsets.get(region_hemi[2:], (0, 0, 0))
+                dx, dy, dz = label_offsets.get(region_hemi, label_offsets.get(region_hemi[2:], (0, 0, 0)))
                 label = region_hemi if hemi_prefix_labels else region_hemi[2:]
                 ax.text(cx + dx, cy + dy, cz + dz, label + ('*' if region_hemi in highlight else ''),
                         fontsize=label_fontsize, fontweight='bold',

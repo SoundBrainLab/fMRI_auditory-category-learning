@@ -56,11 +56,11 @@ def per_stage(df, contrast):
 
 
 def plot(df, planned, n_boot=10000, seed=0):
-    from plot_robustness_checks import _panel_bootstrap, _panel_loso, _panel_permutation
+    from plot_robustness_checks import _panel_bootstrap, _panel_loso, _panel_permutation, sign_flip_null_means
 
     fs.setup()
-    fig = plt.figure(figsize=(7.2, 7.4))
-    grid = fig.add_gridspec(3, 3, hspace=0.95, wspace=0.45, height_ratios=[1, 1, 0.8])
+    fig = plt.figure(figsize=(7.2, 6.9))
+    grid = fig.add_gridspec(3, 3, hspace=0.72, wspace=0.45, height_ratios=[1, 1, 0.8])
     axes = np.array([[fig.add_subplot(grid[r, c]) for c in range(3)] for r in range(3)])
 
     # (a-c) correct feedback, both groups
@@ -81,18 +81,21 @@ def plot(df, planned, n_boot=10000, seed=0):
     for ax, column in zip(axes[1], TITLES):
         fs.stage_lines(ax, {'non-Mandarin': cvw[column]['non-Mandarin']})
         fs.zero_line(ax)
-        ax.set_title(f'{TITLES[column]}, learners')
+        ax.set_title(TITLES[column])
     axes[1, 1].sharey(axes[1, 0])
-    axes[1, 0].set_ylabel('Correct − wrong feedback (β)')
+    axes[1, 0].set_ylabel('Learners:\ncorrect − wrong feedback (β)')
     diff = cvw['diff']['non-Mandarin']
     trend = (diff.final - diff.early).values   # [-1, 0, 1] weights
     t, p = stats.ttest_1samp(trend, 0)
-    axes[1, 2].set_title(f'{TITLES["diff"]}, learners\ntrend: t({len(trend) - 1}) = {t:.2f}, {fs.p_text(p)}',
+    axes[1, 2].set_title(f'{TITLES["diff"]}\ntrend: t({len(trend) - 1}) = {t:.2f}, {fs.p_text(p)}',
                          fontsize=7.5)
 
     # (g-i) robustness of the learners' caudate - putamen trend
     _panel_loso(axes[2, 0], trend)
     _panel_permutation(axes[2, 1], trend)
+    null_means = sign_flip_null_means(trend)
+    p_exact = float(np.mean(np.abs(null_means) >= abs(trend.mean()) - 1e-12))
+    axes[2, 1].set_title(f'exact {fs.p_text(p_exact)} ({len(null_means)} perms)')
     _panel_bootstrap(axes[2, 2], trend, n_boot, np.random.default_rng(seed))
     for ax in axes[2]:
         ax.title.set_fontsize(6.5)
@@ -104,8 +107,9 @@ def plot(df, planned, n_boot=10000, seed=0):
     axes[2, 2].set_xlabel('Bootstrap mean trend')
 
     for ax, letter in zip(axes.flat, 'abcdefghi'):
-        fs.panel_letter(ax, letter, x=-0.42, y=1.1)
-    fig.text(0.5, 0.315, 'Robustness of the learners\' caudate − putamen decline (f)', ha='center', fontsize=8.5)
+        fs.panel_letter(ax, letter, x=-0.62 if ax in axes[:2, 0] else -0.42, y=1.1)
+    fig.text(0.5, axes[2, 1].get_position().y1 + 0.055, 'Robustness of the learners\' caudate − putamen decline (f)',
+             ha='center', fontsize=8.5)
     return fig
 
 

@@ -1,9 +1,13 @@
 #!/usr/bin/env python
 ''' Figure 3, tone information in cortex (RSA; decoding goes to the supplement):
-(a) talker-invariant tone fit per participant in the three planned composites (stages, hemispheres averaged);
+(a) tone fit (RSA, categorical tone model) per participant in the three planned composites (stages, hemispheres averaged);
 (b-d) tone fit by learning stage per composite;
 (e-h) activation vs. information in superior temporal cortex: sound response and tone fit, anterior and
-      posterior STG (natives respond more; learners carry more tone information).
+      posterior STG (natives respond more; learners carry more tone information). Tone-fit q: FDR over
+      STGa and STGp.
+Stats: q throughout. (a) the notebook's planned family; (e, g) the univariate ROI family; (f, h) and the
+supplementary grid FDR-corrected here (f, h over the two STG regions; supplement within each measure over
+the three composites).
 Supplementary:
   supp_tone-info_controls: per composite, tone-across-talker decoding, talker fit, talker-across-tone
       decoding, tone − talker fit, mean cross-validated distance, cvsignal, tone fit on correct trials only;
@@ -95,12 +99,19 @@ def two_group(values, n_perms=10000):
     return gs.two_group_stats(a, b, n_perms=n_perms, rng=np.random.default_rng(0))
 
 
-def strip(ax, data, column, x0=0.0, seed=0, note=None, n_perms=10000):
-    values = {g: data.loc[data.participant_group == g, column] for g in fs.GROUPS}
-    fs.group_strip(ax, values, x0=x0, width=0.9, seed=seed, size=10)
-    if note is None:
-        st = two_group(values, n_perms=n_perms)
-        note = fs.stat_text(d=st['d'], p=st['permutation_p'], perm=True)
+def group_values(data, column):
+    return {g: data.loc[data.participant_group == g, column] for g in fs.GROUPS}
+
+
+def fdr_notes(tests, n_perms=10000):
+    ''' tests: {key: {group: values}} -> {key: "d = .., q = .."}, permutation p FDR-corrected over the keys '''
+    results = {key: two_group(values, n_perms=n_perms) for key, values in tests.items()}
+    q = gs.fdr([r['permutation_p'] for r in results.values()])
+    return {key: fs.stat_text(d=r['d'], q=qq) for (key, r), qq in zip(results.items(), q)}
+
+
+def strip(ax, data, column, x0=0.0, seed=0, note=''):
+    fs.group_strip(ax, group_values(data, column), x0=x0, width=0.9, seed=seed, size=10)
     ax.text(x0, 1.0, note.replace(', ', '\n'), transform=ax.get_xaxis_transform(), ha='center', va='bottom',
             fontsize=6.3, color='0.25')
 
@@ -121,15 +132,19 @@ def plot_main(info_stage, sound, planned, sound_stats, n_perms=10000):
             row = planned[(planned.measure == 'tone_fit') & (planned.region == region)]
             if len(row):
                 note = fs.stat_text(d=row.d.iloc[0], q=row.q.iloc[0])
-        strip(ax_a, info[info.region == region], 'tone_fit', x0=i * 1.5, seed=i, note=note, n_perms=n_perms)
+        if note is None:   # planned table missing: FDR over the three composites, as the notebook does
+            note = fdr_notes({r: group_values(info[info.region == r], 'tone_fit') for r in COMPOSITES},
+                             n_perms=n_perms)[region]
+        strip(ax_a, info[info.region == region], 'tone_fit', x0=i * 1.5, seed=i, note=note)
     fs.zero_line(ax_a)
     ax_a.set_xticks([i * 1.5 for i in range(3)], ['Primary', 'Association', 'IFG'])
     ax_a.set_xlim(-0.65, 3.65)
     ax_a.set_ylabel(MEASURE_LABELS['tone_fit'])
-    ax_a.set_title('Talker-invariant tone information\n\n')
+    ax_a.set_title('Tone information (RSA)\n\n')
 
     # (b-d) by stage
-    axes_stage = [fig.add_subplot(top[i + 1]) for i in range(3)]
+    axes_stage = [fig.add_subplot(top[1])]
+    axes_stage += [fig.add_subplot(top[i + 1], sharey=axes_stage[0]) for i in range(1, 3)]   # autoscale over all
     tone = info_stage[info_stage.contrast == 'tone_fit']
     for ax, region in zip(axes_stage, COMPOSITES):
         sub = tone[tone.region == region]
@@ -139,22 +154,24 @@ def plot_main(info_stage, sound, planned, sound_stats, n_perms=10000):
         fs.zero_line(ax)
         ax.set_title(TITLE[region])
         if ax is not axes_stage[0]:
-            ax.sharey(axes_stage[0])
             ax.tick_params(labelleft=False)
     axes_stage[0].set_ylabel(MEASURE_LABELS['tone_fit'])
     fs.group_legend(fig, loc='upper center', ncol=2, bbox_to_anchor=(0.5, 1.0))
 
     # (e-h) activation vs. information, STGa and STGp
     axes_stg = [fig.add_subplot(bottom[i]) for i in range(4)]
+    stg_notes = fdr_notes({r: group_values(info[info.region == r], 'tone_fit') for r in STG}, n_perms=n_perms)
     for k, region in enumerate(STG):
         ax_s, ax_t = axes_stg[2 * k], axes_stg[2 * k + 1]
-        note = None
+        note = ''
         if sound_stats is not None:
             row = sound_stats[(sound_stats.contrast == 'sound') & (sound_stats.region == region)]
             if len(row):
                 note = fs.stat_text(d=row.d.iloc[0], q=row.q.iloc[0])
-        strip(ax_s, sound[sound.region == region], 'beta', seed=k, note=note, n_perms=n_perms)
-        strip(ax_t, info[info.region == region], 'tone_fit', seed=k + 5, n_perms=n_perms)
+        if not note:
+            print(f'no univariate sound stats for {region}: panel left unannotated')
+        strip(ax_s, sound[sound.region == region], 'beta', seed=k, note=note)
+        strip(ax_t, info[info.region == region], 'tone_fit', seed=k + 5, note=stg_notes[region])
         ax_s.set_ylabel('Response to sound (β)')
         ax_t.set_ylabel(MEASURE_LABELS['tone_fit'])
         for ax in (ax_s, ax_t):
@@ -168,8 +185,9 @@ def plot_main(info_stage, sound, planned, sound_stats, n_perms=10000):
 
     for ax, letter in zip([ax_a] + axes_stage + axes_stg, 'abcdefgh'):
         fs.panel_letter(ax, letter, x=-0.3 if ax is not ax_a else -0.22, y=1.2 if ax in axes_stg + [ax_a] else 1.06)
-    fig.text(0.08, 0.015, 'L, learners; N, natives. Stats: learners − natives, d with q (planned family) '
-                          'or permutation p.', fontsize=6.3, color='0.4')
+    fig.text(0.08, 0.015, 'L, learners; N, natives. Learners − natives: Cohen\'s d, FDR q (permutation tests; '
+                          'a: three composites; e, g: univariate ROIs; f, h: STGa and STGp).',
+             fontsize=6.3, color='0.4')
     return fig
 
 
@@ -179,10 +197,12 @@ def plot_controls(info_stage, n_perms=10000):
     measures = [m for m in SUPP_MEASURES if m in info.columns]
     fig, axes = plt.subplots(len(COMPOSITES), len(measures), figsize=(1.15 * len(measures) + 0.6, 6.0),
                              squeeze=False)
+    notes = {m: fdr_notes({r: group_values(info[info.region == r], m) for r in COMPOSITES}, n_perms=n_perms)
+             for m in measures}   # FDR within each measure, over the three composites
     for r, region in enumerate(COMPOSITES):
         for c, measure in enumerate(measures):
             ax = axes[r, c]
-            strip(ax, info[info.region == region], measure, seed=r * 10 + c, n_perms=n_perms)
+            strip(ax, info[info.region == region], measure, seed=r * 10 + c, note=notes[measure][region])
             if measure not in ('mean_distance', 'cvsignal'):
                 fs.zero_line(ax)
             ax.set_xticks([-0.225, 0.225], ['L', 'N'])
@@ -191,7 +211,9 @@ def plot_controls(info_stage, n_perms=10000):
             if r == 0:
                 ax.set_title(MEASURE_LABELS[measure] + '\n\n', fontsize=7)
         axes[r, 0].set_ylabel(TITLE[region], fontsize=8, fontweight='bold')
-    fig.tight_layout(h_pad=2.2)
+    fig.tight_layout(h_pad=2.2, rect=(0, 0.03, 1, 1))
+    fig.text(0.02, 0.005, 'L, learners; N, natives. Learners − natives: Cohen\'s d, permutation p FDR-corrected '
+                          'within each measure over the three composites.', fontsize=6.5, color='0.4')
     return fig
 
 

@@ -73,7 +73,7 @@ def switch_panel(ax, values, switch):
     ax.set_xticks([0, 1.7], list(scores))
     ax.set_xlim(-0.75, 2.45)
     ax.set_ylabel('Background coupling,\nIFG − primary auditory (β)')
-    ax.set_title('Target switch\n\n', fontsize=7.5)
+    ax.set_title('Caudate target switch\n\n\n', fontsize=7.5)
 
 
 def plot(values, division, switch):
@@ -81,13 +81,13 @@ def plot(values, division, switch):
     fig = plt.figure(figsize=(7.2, 3.1))
     grid = fig.add_gridspec(1, 3, width_ratios=[1.3, 1.3, 1.05], wspace=0.6)
     ax_a, ax_b, ax_c = (fig.add_subplot(grid[i]) for i in range(3))
-    seed_panel(ax_a, values, 'seed', division, 'Background coupling\nwith primary auditory cortex')
-    seed_panel(ax_b, values, 'ppisound', division, 'Coupling during the sound\nwith primary auditory cortex')
-    ax_a.set_ylabel('PPI β (stages, hemispheres averaged)')
+    seed_panel(ax_a, values, 'seed', division, 'Background coupling')
+    seed_panel(ax_b, values, 'ppisound', division, 'Coupling during the sound')
+    ax_a.set_ylabel('Coupling with primary auditory cortex\n(PPI β)')
     switch_panel(ax_c, values, switch)
-    fs.group_legend(fig, loc='upper center', ncol=2, bbox_to_anchor=(0.5, 1.2))
+    fs.group_legend(fig, loc='upper center', ncol=2, bbox_to_anchor=(0.5, 1.1))
     for ax, letter in zip((ax_a, ax_b, ax_c), 'abc'):
-        fs.panel_letter(ax, letter, x=-0.25 if ax is not ax_c else -0.45, y=1.25)
+        fs.panel_letter(ax, letter, x=-0.3 if ax is not ax_c else -0.45, y=1.12)
     return fig
 
 

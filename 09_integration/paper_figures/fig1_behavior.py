@@ -110,8 +110,8 @@ def by_run_panel(ax, data, value, ylabel):
 
 def plot(acc, rt, cms, spc, spc_test):
     fs.setup()
-    fig = plt.figure(figsize=(7.2, 5.6))
-    top, bottom = fig.subfigures(2, 1, height_ratios=[1, 1.15], hspace=0.02)
+    fig = plt.figure(figsize=(7.2, 5.2))
+    top, bottom = fig.subfigures(2, 1, height_ratios=[1, 0.85], hspace=0.02)
     ax_acc, ax_rt, ax_spc = top.subplots(1, 3, gridspec_kw={'wspace': 0.55})
 
     # (a) accuracy
@@ -136,20 +136,17 @@ def plot(acc, rt, cms, spc, spc_test):
     ax_spc.set_xticks(range(3), fs.STAGE_LABELS)
     ax_spc.set_xlim(-0.35, 2.35)
     ax_spc.set_xlabel('Learning stage')
-    ax_spc.set_ylabel('ΔBIC (SPC − best other model)')
-    ax_spc.set_title(f'Learners\' strategy (n = {len(wide)})')
+    ax_spc.set_ylabel('ΔBIC, SPC − best other model\n(< 0: procedural SPC fits better)')
     t = spc_test.iloc[0]
-    ax_spc.text(0.97, 0.97, f'final − early: {t.mean_late_minus_early_delta_bic:.1f}\n'
-                            f'{fs.p_text(t.exact_permutation_p).replace("p", "p$_{perm}$", 1)}',
-                transform=ax_spc.transAxes, fontsize=6.5, color='0.25', ha='right', va='top')
-    ax_spc.text(0.03, 0.03, 'below 0: procedural (SPC)\nmodel fits better', transform=ax_spc.transAxes,
-                fontsize=6.5, color='0.45')
+    ax_spc.set_title(f'Learners\' strategy (n = {len(wide)})\n'
+                     f'final − early: {t.mean_late_minus_early_delta_bic:.1f}, '
+                     f'{fs.p_text(t.exact_permutation_p).replace("p", "p$_{perm}$", 1)}', fontsize=7.5)
 
     for ax, letter in zip((ax_acc, ax_rt, ax_spc), 'abc'):
         fs.panel_letter(ax, letter, x=-0.3)
 
     # (d) confusion matrices: rows = group, columns = run
-    axes = bottom.subplots(2, 6, gridspec_kw={'wspace': 0.12, 'hspace': 0.3})
+    axes = bottom.subplots(2, 6, gridspec_kw={'wspace': 0.12, 'hspace': 0.15})
     im = None
     for r, group in enumerate(fs.GROUPS):
         for c in range(6):
