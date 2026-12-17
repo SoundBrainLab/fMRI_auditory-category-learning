@@ -1,12 +1,16 @@
 #!/usr/bin/env python
-''' Figure 2, sound responses: (a) auditory cortex and (b) medial prefrontal maps of learners − natives,
-(c) each group's sound response vs. baseline per auditory, IFG and striatal region (what both groups share),
-(d) vmPFC (FMC) per participant. (Posterior STG per participant is in Figure 3g, next to its tone information.)
+''' Figure 2, sound responses: (a) auditory cortex map of learners − natives, (b) each group's sound response
+vs. baseline per auditory, IFG and striatal region (what both groups share). Posterior STG per participant is in
+Figure 3g, next to its tone information.
 
-Maps (a, b) are separate PNGs (3D surface renders; as SVG they run to 100+ MB), to be placed with
-the plot panels when the figure is assembled:
-  figures/2a_sound_group-diff-map_auditory.png, 2b_sound_group-diff-map_medial-pfc.png
-  figures/2_sound.{png,svg}   (c, d)
+Supplementary (prefrontal; not part of the main argument): (a) medial PFC map of learners − natives, (b) each
+group's sound response vs. baseline per PFC region, (c) vmPFC (FMC) per participant -- learners' sound-evoked
+deactivation, read as default-mode deactivation with the higher task demands for learners.
+
+Maps are separate PNGs (3D surface renders; as SVG they run to 100+ MB), to be placed with the plot panels
+when the figures are assembled:
+  figures/2a_sound_group-diff-map_auditory.png, 2_sound.{png,svg} (b)
+  figures/supp_sound_pfc_group-diff-map_medial.png, supp_sound_pfc.{png,svg} (b, c)
 
 Reads the ROI tables (extract_roi_values.py, scrubbed-splitfb) and, if present,
 stats_two-group/group_difference_stage-avg.tsv from group_level_two_group.ipynb (recomputed otherwise).
@@ -15,7 +19,7 @@ Map labels: check they don't overlap; move them with AUDITORY_LABEL_OFFSETS / PF
 Maps are cropped to the drawn content; '* q < .05' is written under the colour bar.
 Map colours: each hemisphere's own learners − natives t (stages averaged), written with per-hemisphere FDR q
 to stats_two-group/group_difference_stage-avg_by-hemisphere_sound.tsv. Stars: the hemisphere-averaged test
-(group_difference_stage-avg.tsv, as in panels c, d and the text), shown on both hemispheres.
+(group_difference_stage-avg.tsv, as in the plot panels and the text), shown on both hemispheres.
 
 Example: python fig2_sound.py            # add --no_maps to skip the surface renders
 '''
@@ -50,12 +54,13 @@ def load(roi_dir, stats_dir):
     return df, group_diff[group_diff.contrast == 'sound'], gs.baseline_tests(df)
 
 
-def baseline_panel(ax, means, baseline):
-    ''' each group's mean +/- 95% CI per region; filled = q < .05 vs. 0 (FDR within group x network) '''
-    rows = [('auditory', r) for r in AUDITORY] + [('tian-S2', r) for r in STRIATUM]
-    y = {}
+def baseline_panel(ax, means, baseline, rows, sections, gap_before=()):
+    ''' each group's mean +/- 95% CI per region; filled = q < .05 vs. 0 (FDR within group x network).
+    rows: [(network, region)]; sections: [(label, [rows])] bracket labels; gap_before: rows preceded by a gap '''
+    y, offset = {}, 0.0
     for i, key in enumerate(rows):
-        y[key] = -(i + (0.6 if key[1] in IFG else 0) + (1.2 if key[0] == 'tian-S2' else 0))
+        offset += 0.8 if key in gap_before else 0
+        y[key] = -(i + offset)
     for k, group in enumerate(fs.GROUPS):
         for key in rows:
             v = means[(means.network == key[0]) & (means.region == key[1]) & (means.participant_group == group)].beta
@@ -70,11 +75,9 @@ def baseline_panel(ax, means, baseline):
     ax.axvline(0, color='0.6', lw=0.8, zorder=0)
     ax.set_yticks(list(y.values()), [r for _, r in rows])
     ax.set_ylim(min(y.values()) - 0.7, 0.7)
-    for name, ys in (('auditory', [y[k] for k in rows if k[0] == 'auditory' and k[1] not in IFG]),
-                     ('IFG', [y[k] for k in rows if k[1] in IFG]),
-                     ('striatum', [y[k] for k in rows if k[0] == 'tian-S2'])):
-        ax.text(-0.42, np.mean(ys), name, transform=ax.get_yaxis_transform(), rotation=90, va='center',
-                ha='center', fontsize=7.5, color='0.35')
+    for name, keys in sections:
+        ax.text(-0.36, np.mean([y[k] for k in keys]), name, transform=ax.get_yaxis_transform(), rotation=90,
+                va='center', ha='center', fontsize=7.5, color='0.35')
     ax.set_xlabel('Response to sound (β, mean ± 95% CI)')
     ax.set_title('Sound vs. baseline, each group')
     handles = [plt.Line2D([], [], marker='o', ls='', color=fs.COLORS[g], label=fs.LABELS[g]) for g in fs.GROUPS]
@@ -95,16 +98,33 @@ def strip_panel(ax, means, group_diff, network, region, title):
     ax.set_ylabel('Response to sound (β)')
 
 
-def plot_panels(df, group_diff, baseline):
+def plot_panels(df, baseline):
+    ''' main Figure 2b '''
     fs.setup()
     means = gs.subject_means(df)
-    fig = plt.figure(figsize=(5.6, 3.8))
-    gsp = fig.add_gridspec(1, 2, width_ratios=[1.7, 1], wspace=0.55)
-    ax_c, ax_d = (fig.add_subplot(gsp[i]) for i in range(2))
-    baseline_panel(ax_c, means, baseline)
-    strip_panel(ax_d, means, group_diff, 'pfc', 'FMC', 'vmPFC (FMC)')
-    for ax, letter in zip((ax_c, ax_d), 'cd'):
-        fs.panel_letter(ax, letter, x=-0.35 if ax is ax_c else -0.45)
+    auditory = [('auditory', r) for r in AUDITORY if r not in IFG]
+    ifg = [('auditory', r) for r in IFG]
+    striatum = [('tian-S2', r) for r in STRIATUM]
+    fig, ax = plt.subplots(figsize=(3.4, 3.8))
+    baseline_panel(ax, means, baseline, auditory + ifg + striatum,
+                   [('auditory', auditory), ('IFG', ifg), ('striatum', striatum)], gap_before=(ifg[0], striatum[0]))
+    fs.panel_letter(ax, 'b', x=-0.45)
+    return fig
+
+
+def plot_pfc_panels(df, group_diff, baseline):
+    ''' supplementary PFC figure, b and c '''
+    fs.setup()
+    means = gs.subject_means(df)
+    pfc = [('pfc', r) for r in sorted(means.loc[means.network == 'pfc', 'region'].unique())]
+    fig = plt.figure(figsize=(5.6, 3.4))
+    gsp = fig.add_gridspec(1, 2, width_ratios=[1.5, 1], wspace=0.55)
+    ax_b, ax_c = (fig.add_subplot(gsp[i]) for i in range(2))
+    baseline_panel(ax_b, means, baseline, pfc, [])
+    ax_b.set_title('Sound vs. baseline, each group (PFC)')
+    strip_panel(ax_c, means, group_diff, 'pfc', 'FMC', 'vmPFC (FMC)')
+    for ax, letter in zip((ax_b, ax_c), 'bc'):
+        fs.panel_letter(ax, letter, x=-0.35 if ax is ax_b else -0.45)
     return fig
 
 
@@ -141,8 +161,8 @@ def render_maps(df, group_diff, masks_dir, stats_dir=None):
         fpath = os.path.join(stats_dir, 'group_difference_stage-avg_by-hemisphere_sound.tsv')
         hemi_stats.to_csv(fpath, sep='\t', index=False)
         print('wrote', fpath)
-    for network, views, name, offsets in (('auditory', ('lateral',), 'auditory', AUDITORY_LABEL_OFFSETS),
-                                          ('pfc', ('medial',), 'medial-pfc', PFC_LABEL_OFFSETS)):
+    for network, views, offsets in (('auditory', ('lateral',), AUDITORY_LABEL_OFFSETS),
+                                    ('pfc', ('medial',), PFC_LABEL_OFFSETS)):
         sub = hemi_stats[hemi_stats.network == network]
         stat = dict(zip(sub.region_hemi, sub.t))
         # stars: the hemisphere-averaged test reported in the text (group_diff), marked on both hemispheres
@@ -158,7 +178,7 @@ def render_maps(df, group_diff, masks_dir, stats_dir=None):
                 ax.set_title('')   # hemisphere is obvious from the view; titles only add white space
         cbar_ax = fig.axes[-1]
         cbar_ax.text(0.5, -0.08, '* q < .05\n(hemispheres\naveraged)', transform=cbar_ax.transAxes, ha='center', va='top', fontsize=8)
-        fname = f'2{"a" if network == "auditory" else "b"}_sound_group-diff-map_{name}'
+        fname = '2a_sound_group-diff-map_auditory' if network == 'auditory' else 'supp_sound_pfc_group-diff-map_medial'
         fs.save(fig, fname, exts=('png',))
         plt.close(fig)
         crop_whitespace(os.path.join(fs.FIG_DIR, f'{fname}.png'))
@@ -186,7 +206,8 @@ def main():
     args = parser.parse_args()
 
     df, group_diff, baseline = load(args.roi_dir, args.stats_dir)
-    fs.save(plot_panels(df, group_diff, baseline), '2_sound')
+    fs.save(plot_panels(df, baseline), '2_sound')
+    fs.save(plot_pfc_panels(df, group_diff, baseline), 'supp_sound_pfc')
     if not args.no_maps:
         render_maps(df, group_diff, args.masks_dir, args.stats_dir)
 
