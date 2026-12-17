@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 ''' Figure 2, sound responses: (a) auditory cortex map of learners − natives, (b) each group's sound response
-vs. baseline per auditory, IFG and striatal region (what both groups share). Posterior STG per participant is in
+vs. baseline per auditory, IFG and striatal region (what both groups share; a bracket and '*' mark regions where
+learners and natives differ, hemisphere-averaged q < .05). Posterior STG per participant is in
 Figure 3g, next to its tone information.
 
 Supplementary (prefrontal; not part of the main argument): (a) medial PFC map of learners − natives, (b) each
@@ -54,13 +55,15 @@ def load(roi_dir, stats_dir):
     return df, group_diff[group_diff.contrast == 'sound'], gs.baseline_tests(df)
 
 
-def baseline_panel(ax, means, baseline, rows, sections, gap_before=()):
+def baseline_panel(ax, means, baseline, rows, sections, gap_before=(), group_diff=None):
     ''' each group's mean +/- 95% CI per region; filled = q < .05 vs. 0 (FDR within group x network).
-    rows: [(network, region)]; sections: [(label, [rows])] bracket labels; gap_before: rows preceded by a gap '''
+    rows: [(network, region)]; sections: [(label, [rows])] bracket labels; gap_before: rows preceded by a gap.
+    group_diff: hemisphere-averaged learners − natives tests; rows with q < .05 get a bracket and '*' '''
     y, offset = {}, 0.0
     for i, key in enumerate(rows):
         offset += 0.8 if key in gap_before else 0
         y[key] = -(i + offset)
+    right_end = {}   # per row: largest mean + CI over both groups, for the group-difference bracket
     for k, group in enumerate(fs.GROUPS):
         for key in rows:
             v = means[(means.network == key[0]) & (means.region == key[1]) & (means.participant_group == group)].beta
@@ -70,9 +73,21 @@ def baseline_panel(ax, means, baseline, rows, sections, gap_before=()):
                          & (baseline.participant_group == group)].q
             sig = len(q) and q.iloc[0] < .05
             yy = y[key] + (0.17 if k == 0 else -0.17)
+            right_end[key] = max(right_end.get(key, -np.inf), v.mean() + fs.ci95(v))
             ax.errorbar(v.mean(), yy, xerr=fs.ci95(v), fmt='o', ms=4.5, color=fs.COLORS[group],
                         mfc=fs.COLORS[group] if sig else 'white', mew=1.1, elinewidth=1.1, capsize=0)
     ax.axvline(0, color='0.6', lw=0.8, zorder=0)
+    marked = False
+    if group_diff is not None:
+        span = np.ptp(ax.get_xlim())
+        for key in rows:
+            stat = group_diff[(group_diff.network == key[0]) & (group_diff.region == key[1])]
+            if key in right_end and len(stat) and stat.q.iloc[0] < .05:
+                x = right_end[key] + 0.04 * span
+                ax.plot([x - 0.015 * span, x, x, x - 0.015 * span],
+                        [y[key] + 0.17, y[key] + 0.17, y[key] - 0.17, y[key] - 0.17], color='0.15', lw=0.8)
+                ax.text(x + 0.012 * span, y[key], '*', ha='left', va='center', fontsize=10, color='0.15')
+                marked = True
     ax.set_yticks(list(y.values()), [r for _, r in rows])
     ax.set_ylim(min(y.values()) - 0.7, 0.7)
     for name, keys in sections:
@@ -82,6 +97,9 @@ def baseline_panel(ax, means, baseline, rows, sections, gap_before=()):
     ax.set_title('Sound vs. baseline, each group')
     handles = [plt.Line2D([], [], marker='o', ls='', color=fs.COLORS[g], label=fs.LABELS[g]) for g in fs.GROUPS]
     handles.append(plt.Line2D([], [], marker='o', ls='', color='0.3', mfc='white', label='hollow: q ≥ .05'))
+    if marked:
+        handles.append(plt.Line2D([], [], marker='$*$', ls='', ms=6, color='0.15',
+                                  label='learners ≠ natives, q < .05'))
     ax.legend(handles=handles, frameon=False, loc='lower right', fontsize=6.5, handletextpad=0.2)
 
 
@@ -98,7 +116,7 @@ def strip_panel(ax, means, group_diff, network, region, title):
     ax.set_ylabel('Response to sound (β)')
 
 
-def plot_panels(df, baseline):
+def plot_panels(df, group_diff, baseline):
     ''' main Figure 2b '''
     fs.setup()
     means = gs.subject_means(df)
@@ -107,7 +125,8 @@ def plot_panels(df, baseline):
     striatum = [('tian-S2', r) for r in STRIATUM]
     fig, ax = plt.subplots(figsize=(3.4, 3.8))
     baseline_panel(ax, means, baseline, auditory + ifg + striatum,
-                   [('auditory', auditory), ('IFG', ifg), ('striatum', striatum)], gap_before=(ifg[0], striatum[0]))
+                   [('auditory', auditory), ('IFG', ifg), ('striatum', striatum)], gap_before=(ifg[0], striatum[0]),
+                   group_diff=group_diff)
     fs.panel_letter(ax, 'b', x=-0.45)
     return fig
 
@@ -120,7 +139,7 @@ def plot_pfc_panels(df, group_diff, baseline):
     fig = plt.figure(figsize=(5.6, 3.4))
     gsp = fig.add_gridspec(1, 2, width_ratios=[1.5, 1], wspace=0.55)
     ax_b, ax_c = (fig.add_subplot(gsp[i]) for i in range(2))
-    baseline_panel(ax_b, means, baseline, pfc, [])
+    baseline_panel(ax_b, means, baseline, pfc, [], group_diff=group_diff)
     ax_b.set_title('Sound vs. baseline, each group (PFC)')
     strip_panel(ax_c, means, group_diff, 'pfc', 'FMC', 'vmPFC (FMC)')
     for ax, letter in zip((ax_b, ax_c), 'bc'):
@@ -206,7 +225,7 @@ def main():
     args = parser.parse_args()
 
     df, group_diff, baseline = load(args.roi_dir, args.stats_dir)
-    fs.save(plot_panels(df, baseline), '2_sound')
+    fs.save(plot_panels(df, group_diff, baseline), '2_sound')
     fs.save(plot_pfc_panels(df, group_diff, baseline), 'supp_sound_pfc')
     if not args.no_maps:
         render_maps(df, group_diff, args.masks_dir, args.stats_dir)
