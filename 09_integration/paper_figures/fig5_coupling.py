@@ -73,7 +73,7 @@ def switch_panel(ax, values, switch):
     ax.set_xticks([0, 1.7], list(scores))
     ax.set_xlim(-0.75, 2.45)
     ax.set_ylabel('Background coupling,\nIFG − primary auditory (β)')
-    ax.set_title('Caudate target switch\n\n\n', fontsize=7.5)
+    ax.set_title('Caudate target switch\n\n', fontsize=7.5)
 
 
 def plot(values, division, switch):

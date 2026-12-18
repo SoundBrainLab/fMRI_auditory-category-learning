@@ -72,7 +72,7 @@ def plot(df, planned, n_boot=10000, seed=0):
     axes[0, 1].sharey(axes[0, 0])
     axes[0, 0].set_ylabel('Response to correct feedback (β)')
     test = planned[(planned.region == 'aCAU-minus-aPUT') & planned.test.str.contains(' - ')].iloc[0]
-    axes[0, 2].set_title(f'{TITLES["diff"]}\ngroup diff. in trend: {test.estimate:.2f}, '
+    axes[0, 2].set_title(f'{TITLES["diff"]}\ntrend, learners − natives:\n{test.estimate:.2f}, '
                          f'{fs.p_text(test.permutation_p).replace("p", "p$_{perm}$", 1)}', fontsize=7.5)
     fs.group_legend(fig, loc='upper center', ncol=2, bbox_to_anchor=(0.5, 0.95))
 

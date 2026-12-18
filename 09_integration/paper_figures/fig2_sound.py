@@ -100,7 +100,9 @@ def baseline_panel(ax, means, baseline, rows, sections, gap_before=(), group_dif
     if marked:
         handles.append(plt.Line2D([], [], marker='$*$', ls='', ms=6, color='0.15',
                                   label='learners ≠ natives, q < .05'))
-    ax.legend(handles=handles, frameon=False, loc='lower right', fontsize=6.5, handletextpad=0.2)
+    # below the x label so it never covers data
+    ax.legend(handles=handles, frameon=False, loc='upper center', bbox_to_anchor=(0.5, -0.13), ncol=2,
+              fontsize=6.5, handletextpad=0.2, columnspacing=1.2)
 
 
 def strip_panel(ax, means, group_diff, network, region, title):
